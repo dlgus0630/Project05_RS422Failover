@@ -113,16 +113,16 @@ RS-422는 외부 트랜시버의 차동 물리 계층이고, FPGA의 `rs422_rx_a
 
 ## 4. 주요 기능
 
-- **이중 수신** : A/B 채널을 독립적으로 수신하고 프레임을 조립합니다.
-- **프레임 검증** : 길이·CRC·sequence와 수신 timeout을 검사합니다.
-- **Pair matching** : 두 채널의 프레임을 맞춰 일치 여부와 누락을 구분합니다.
-- **채널 장애 관리** : 실패 누적과 정상 pair 누적으로 Fault/복구를 판정합니다.
-- **출력 선택** : pair 일치, 단일 수신, 사용 가능 채널을 종합해 채택 여부를 결정합니다.
-- **중복 차단** : 최근 출력 이력의 장치 ID와 sequence를 비교합니다.
-- **프로토콜 변환** : 출력 장치 ID와 명령을 매핑하고 CRC를 다시 계산합니다.
-- **이벤트 추적** : 발생 시각·코드·채널·sequence·상세 정보를 기록합니다.
-- **AXI 관리** : 임계값, timeout, 명령 매핑, IRQ, 이벤트 POP/CLEAR를 제어합니다.
-- **상태 표시** : CPU 소프트웨어와 독립적으로 운용 상태를 LED/FND에 표시합니다.
+- 이중 수신 : A/B 채널을 독립적으로 수신하고 프레임을 조립합니다.
+- 프레임 검증 : 길이·CRC·sequence와 수신 timeout을 검사합니다.
+- Pair matching : 두 채널의 프레임을 맞춰 일치 여부와 누락을 구분합니다.
+- 채널 장애 관리 : 실패 누적과 정상 pair 누적으로 Fault/복구를 판정합니다.
+- 출력 선택 : pair 일치, 단일 수신, 사용 가능 채널을 종합해 채택 여부를 결정합니다.
+- 중복 차단 : 최근 출력 이력의 장치 ID와 sequence를 비교합니다.
+- 프로토콜 변환 : 출력 장치 ID와 명령을 매핑하고 CRC를 다시 계산합니다.
+- 이벤트 추적 : 발생 시각·코드·채널·sequence·상세 정보를 기록합니다.
+- AXI 관리 : 임계값, timeout, 명령 매핑, IRQ, 이벤트 POP/CLEAR를 제어합니다.
+- 상태 표시 : CPU 소프트웨어와 독립적으로 운용 상태를 LED/FND에 표시합니다.
 
 <br>
 
@@ -154,23 +154,23 @@ flowchart LR
 
 ### 6-1. MicroBlaze SoC Block Design
 
-아래 이미지는 프로젝트의 `system_bd.bd`를 **Vivado IP Integrator에서 직접 내보낸 실제 Block Design**입니다. 전체도는 연결 흐름을 보여주고, 이어지는 세 확대도는 IP 이름과 포트 글자를 읽을 수 있도록 같은 원본을 영역별로 나눈 것입니다.
+아래 이미지는 프로젝트의 `system_bd.bd`를 Vivado IP Integrator에서 직접 내보낸 실제 Block Design입니다. 전체도는 연결 흐름을 보여주고, 이어지는 세 확대도는 IP 이름과 포트 글자를 읽을 수 있도록 같은 원본을 영역별로 나눈 것입니다.
 
 [![Vivado MicroBlaze V SoC 실제 Block Design](./docs/system_bd.png)](./docs/system_bd.png)
 
-**① 클럭·리셋·디버그·인터럽트**
+① 클럭·리셋·디버그·인터럽트
 
 [![Clock Wizard, Reset, MDM 및 AXI Interrupt Controller 확대도](./docs/bd_clock_irq.png)](./docs/bd_clock_irq.png)
 
 `clk_wiz_1`의 100 MHz 클럭과 `locked`가 reset 제어에 연결됩니다. `rst_clk_wiz_1_100M`은 CPU와 주변장치의 reset을 분리해 공급하고, `axi_intc_0`는 통신 코어의 IRQ를 MicroBlaze V의 `INTERRUPT`에 전달합니다.
 
-**② MicroBlaze V·SmartConnect·Local Memory**
+② MicroBlaze V·SmartConnect·Local Memory
 
 [![MicroBlaze V, SmartConnect 및 Local Memory 확대도](./docs/bd_cpu_memory.png)](./docs/bd_cpu_memory.png)
 
 CPU의 `M_AXI_DP`는 SmartConnect의 `S00_AXI`로 연결됩니다. SmartConnect의 세 master 포트는 통신 코어·UARTLite·Interrupt Controller로 분기합니다. `ILMB`·`DLMB`는 instruction/data local memory 접근 경로입니다.
 
-**③ 통신 코어·UARTLite·System ILA**
+③ 통신 코어·UARTLite·System ILA
 
 [![RS-422 통신 코어, UARTLite 및 System ILA 확대도](./docs/bd_peripherals.png)](./docs/bd_peripherals.png)
 
@@ -335,7 +335,7 @@ IRQ bit는 순서대로 FIFO not empty, event lost, frame mismatch, both invalid
 | rs422_rx_b_0 | JA2 | L2 | B 채널 논리 입력 |
 | rs422_tx_out_0 | JA3 | J2 | 선택 프레임 UART 출력 |
 
-입력에는 pull-up을 적용하고 출력은 DRIVE 8 / SLEW SLOW로 지정합니다. Clock/reset은 Board Interface 제약을 사용합니다. **RS-422 차동선을 Pmod 핀에 직접 연결하지 않고 3.3 V 논리 출력 트랜시버를 사용합니다.**
+입력에는 pull-up을 적용하고 출력은 DRIVE 8 / SLEW SLOW로 지정합니다. Clock/reset은 Board Interface 제약을 사용합니다. RS-422 차동선을 Pmod 핀에 직접 연결하지 않고 3.3 V 논리 출력 트랜시버를 사용합니다.
 
 전체 핀 제약은 [basys3_redundant_link.xdc](./Project04_RS422Failover.srcs/constrs_1/new/basys3_redundant_link.xdc)에 있습니다.
 
@@ -364,7 +364,7 @@ stateDiagram-v2
     Fault --> Healthy : 정상 일치 pair가 복구 임계값 도달
 ```
 
-기본 임계값은 실패 3회, 복구 5회입니다. **실패 횟수의 단위는 transaction 수가 아니라 이벤트 수**입니다. 하나의 CRC 오류와 뒤따르는 pair 누락 판정은 별도 실패 사건으로 집계될 수 있습니다.
+기본 임계값은 실패 3회, 복구 5회입니다. 실패 횟수의 단위는 transaction 수가 아니라 이벤트 수입니다. 하나의 CRC 오류와 뒤따르는 pair 누락 판정은 별도 실패 사건으로 집계될 수 있습니다.
 
 ### 10-2. 출력 판정
 
@@ -470,23 +470,23 @@ UART 수신부터 최종 출력까지 RTL이 처리하고 CPU는 설정과 진�
 
 ### 13-1. FIFO 대기가 overflow로 집계됨
 
-- **문제** : 버퍼가 가득 찬 동안 유지되는 valid 요청을 유실로 간주했습니다.
-- **해결** : 정상 대기와 handshake 전 요청 철회를 구분하고, producer가 ready까지 데이터를 유지하도록 정리했습니다.
+- 문제 : 버퍼가 가득 찬 동안 유지되는 valid 요청을 유실로 간주했습니다.
+- 해결 : 정상 대기와 handshake 전 요청 철회를 구분하고, producer가 ready까지 데이터를 유지하도록 정리했습니다.
 
 ### 13-2. FND가 이전 선택 채널을 표시함
 
-- **문제** : 현재 프레임 sequence와 한 프레임 전 선택 채널이 함께 표시될 수 있었습니다.
-- **해결** : 현재 전송 handshake의 선택 채널을 표시 경로에 전달했습니다.
+- 문제 : 현재 프레임 sequence와 한 프레임 전 선택 채널이 함께 표시될 수 있었습니다.
+- 해결 : 현재 전송 handshake의 선택 채널을 표시 경로에 전달했습니다.
 
 ### 13-3. Reset과 동작 clear 경로가 섞임
 
-- **문제** : 시스템 enable과 timeout/FIFO clear를 비동기 reset 경로에 섞으면 제어 구조가 복잡해집니다.
-- **해결** : 비동기 reset은 reset_p로 한정하고 동작 clear는 클럭 내부에서 처리하도록 정리했습니다.
+- 문제 : 시스템 enable과 timeout/FIFO clear를 비동기 reset 경로에 섞으면 제어 구조가 복잡해집니다.
+- 해결 : 비동기 reset은 reset_p로 한정하고 동작 clear는 클럭 내부에서 처리하도록 정리했습니다.
 
 ### 13-4. 이벤트 집계가 임계 경로를 형성함
 
-- **문제** : 여러 이벤트 소스의 유실 수 집계와 누적 연산이 타이밍에 영향을 주었습니다.
-- **해결** : 균형형 popcount tree, one-hot 우선 선택, 17-bit 포화 덧셈으로 조합 경로를 정리했습니다.
+- 문제 : 여러 이벤트 소스의 유실 수 집계와 누적 연산이 타이밍에 영향을 주었습니다.
+- 해결 : 균형형 popcount tree, one-hot 우선 선택, 17-bit 포화 덧셈으로 조합 경로를 정리했습니다.
 
 세부 수정 근거와 검증 범위는 [FIX_REPORT.md](./FIX_REPORT.md)에 기록되어 있습니다.
 
@@ -494,11 +494,11 @@ UART 수신부터 최종 출력까지 RTL이 처리하고 CPU는 설정과 진�
 
 ## 14. 검증 및 성능 분석
 
-Vivado 2024.2의 self-checking 시뮬레이션과 통신 코어의 배치·배선 결과를 함께 분석합니다. 파형은 실제 XSim VCD에서 생성하며, 자원과 timing 수치는 `redundant_link_core` 단독 **Out-of-Context(OOC)** 구현을 기준으로 합니다. MicroBlaze V·SmartConnect·ILA·local memory를 포함한 전체 SoC 수치와는 구분합니다.
+Vivado 2024.2의 self-checking 시뮬레이션과 통신 코어의 배치·배선 결과를 함께 분석합니다. 파형은 실제 XSim VCD에서 생성하며, 자원과 timing 수치는 `redundant_link_core` 단독 Out-of-Context(OOC) 구현을 기준으로 합니다. MicroBlaze V·SmartConnect·ILA·local memory를 포함한 전체 SoC 수치와는 구분합니다.
 
 ### 14-1. Self-checking RTL simulation
 
-재실행 결과 : **17 / 17 PASS**. Verilog 소스를 컴파일하고 각 테스트벤치를 독립적으로 elaboration·simulation한 뒤, PASS 메시지와 FAIL/ERROR 부재를 함께 검사합니다. [전체 테스트 결과](./docs/verification/simulation_summary.txt)
+재실행 결과 : 17 / 17 PASS. Verilog 소스를 컴파일하고 각 테스트벤치를 독립적으로 elaboration·simulation한 뒤, PASS 메시지와 FAIL/ERROR 부재를 함께 검사합니다. [전체 테스트 결과](./docs/verification/simulation_summary.txt)
 
 | 검증 그룹 | 테스트벤치 |
 |---|---|
@@ -515,25 +515,25 @@ Vivado 2024.2의 self-checking 시뮬레이션과 통신 코어의 배치·배�
 
 #### 14-1-1. 주요 시뮬레이션 파형
 
-아래 세 장은 `tb_redundant_link_core`의 **0~89,555 ns** 실행 결과가 기록된 WDB를 XSim GUI에서 다시 열어 대표 구간을 직접 캡처한 것입니다. 노란 cursor는 핵심 판정 시각이며, 이미지를 클릭하면 원본 크기로 확인할 수 있습니다.
+아래 세 장은 `tb_redundant_link_core`의 0~89,555 ns 실행 결과가 기록된 WDB를 XSim GUI에서 다시 열어 대표 구간을 직접 캡처한 것입니다. 노란 cursor는 핵심 판정 시각이며, 이미지를 클릭하면 원본 크기로 확인할 수 있습니다.
 
 > 테스트벤치는 `always #5`로 10 ns 클럭을 만들지만, UART 분주를 줄이기 위해 `CLK_FREQ_HZ=1,000,000`, `BAUD_RATE=100,000`을 사용합니다. 따라서 파형의 UART는 10 clocks/bit, 실제 시뮬레이션 시간으로 100 ns/bit입니다. Pair timeout도 50 clocks로 줄였습니다. 이 가속 파형의 지연을 보드 기본 설정의 지연으로 읽으면 안 됩니다.
 
-**(1) 정상 이중 수신 : 동일 프레임을 한 번만 전달**
+(1) 정상 이중 수신 : 동일 프레임을 한 번만 전달
 
 [![정상 pair 수신과 UART 출력 시작 XSim 캡처](./docs/verification/portfolio_normal_xsim.png)](./docs/verification/portfolio_normal_xsim.png)
 
 - 10,515 ns에 `decision_valid=1`, `decision_accept=1`, `decision_sequence=10`이 함께 나타납니다.
-- 중복 검사와 출력 프레임 변환을 거쳐 10,625 ns에 TX start bit가 시작됩니다. 판정에서 첫 start bit까지 이 테스트에서는 **110 ns / 11 clocks**입니다.
+- 중복 검사와 출력 프레임 변환을 거쳐 10,625 ns에 TX start bit가 시작됩니다. 판정에서 첫 start bit까지 이 테스트에서는 110 ns / 11 clocks입니다.
 - 입력 `A5 5A 05 01 10 10 DE AD ED EB`는 출력 `A5 5A 05 55 A0 10 DE AD 80 0E`로 비교됩니다. ID·CMD 변경과 CRC 재계산까지 10바이트 전체를 자동 검사합니다.
 
-**(2) Payload 불일치 : 양쪽 CRC가 정상이어도 출력 차단**
+(2) Payload 불일치 : 양쪽 CRC가 정상이어도 출력 차단
 
 [![불일치 프레임 차단과 IRQ XSim 캡처](./docs/verification/portfolio_mismatch_xsim.png)](./docs/verification/portfolio_mismatch_xsim.png)
 
 30,885 ns에 `decision_mismatch_drop=1`이 발생하지만 `decision_accept=0`이고 출력 UART는 idle을 유지합니다. 테스트벤치는 추가 출력 바이트가 없음을 검사하고, IRQ와 이벤트 코드 `0x0B(DATA_MISMATCH)`를 AXI로 읽어 확인합니다. 정상 CRC만으로 프레임 내용의 일치까지 보장되지는 않으므로 두 조건을 별도로 검사합니다.
 
-**(3) A 채널 CRC 오류 : 정상 B 채널로 fallback**
+(3) A 채널 CRC 오류 : 정상 B 채널로 fallback
 
 [![CRC 오류 후 정상 B 채널 선택 XSim 캡처](./docs/verification/portfolio_failover_xsim.png)](./docs/verification/portfolio_failover_xsim.png)
 
@@ -564,27 +564,27 @@ Summary 화면의 LUTRAM 404개는 전체 LUT 3,155개에 포함되는 부분집
 
 #### 14-2-2. Setup / Hold 타이밍
 
-`scripts/ooc.tcl`은 **합성 전부터 10 ns 클럭 제약을 읽고**, synthesis → opt → place → phys_opt → route 순서로 구현합니다. 아래는 해당 구현의 실행 결과입니다.
+`scripts/ooc.tcl`은 합성 전부터 10 ns 클럭 제약을 읽고, synthesis → opt → place → phys_opt → route 순서로 구현합니다. 아래는 해당 구현의 실행 결과입니다.
 
 [![Vivado Design Timing Summary 실제 화면 캡처](./docs/verification/timing_capture.png)](./docs/verification/timing_capture.png)
 
-위 이미지는 같은 구현을 연 Vivado의 **Design Timing Summary** 화면입니다. Setup·Hold·Pulse Width의 slack과 실패 endpoint 수를 도구 화면에서 직접 확인할 수 있습니다.
+위 이미지는 같은 구현을 연 Vivado의 Design Timing Summary 화면입니다. Setup·Hold·Pulse Width의 slack과 실패 endpoint 수를 도구 화면에서 직접 확인할 수 있습니다.
 
 | 항목 | Slack | Total negative slack | 실패 endpoint |
 |---|---:|---:|---:|
-| Setup | WNS **+0.204 ns** | TNS 0.000 ns | 0 / 8,350 |
-| Hold | WHS **+0.028 ns** | THS 0.000 ns | 0 / 8,350 |
-| Pulse Width | WPWS **+3.750 ns** | TPWS 0.000 ns | 0 / 3,737 |
+| Setup | WNS +0.204 ns | TNS 0.000 ns | 0 / 8,350 |
+| Hold | WHS +0.028 ns | THS 0.000 ns | 0 / 8,350 |
+| Pulse Width | WPWS +3.750 ns | TPWS 0.000 ns | 0 / 3,737 |
 
 제약이 적용된 코어 내부 경로는 100 MHz에서 setup·hold·pulse-width 조건을 만족합니다. Setup 여유는 목표 주기의 약 2.04%로, 충분히 큰 여유라고 단정하기보다는 통합 후 재확인이 필요한 수준으로 해석합니다. [Timing Summary](./docs/verification/timing_summary.rpt)
 
-가장 긴 setup 경로는 `u_event_fifo/count_reg[4]`에서 `u_event_arbiter/event_lost_count_reg[5]`까지입니다. 데이터 경로 지연 9.744 ns 중 로직 3.052 ns(31.3%), 배선 6.692 ns(68.7%)이며 로직 깊이는 14단입니다. 즉 UART 직렬화 자체보다 **이벤트 FIFO 상태에서 유실 카운터로 이어지는 제어 경로**가 timing을 제한합니다. [임계 경로 보고서](./docs/verification/critical_paths.rpt)
+가장 긴 setup 경로는 `u_event_fifo/count_reg[4]`에서 `u_event_arbiter/event_lost_count_reg[5]`까지입니다. 데이터 경로 지연 9.744 ns 중 로직 3.052 ns(31.3%), 배선 6.692 ns(68.7%)이며 로직 깊이는 14단입니다. 즉 UART 직렬화 자체보다 이벤트 FIFO 상태에서 유실 카운터로 이어지는 제어 경로가 timing을 제한합니다. [임계 경로 보고서](./docs/verification/critical_paths.rpt)
 
 OOC에서는 입력 58개·출력 54개에 외부 I/O delay가 적용되지 않았습니다. 이 결과는 내부 경로 검증이며, 보드 I/O와 MicroBlaze SoC 전체의 timing sign-off 또는 실물 동작 측정값으로 사용하지 않습니다. 과거 `FIX_REPORT`의 WNS +0.143 ns는 별도 실행 기록이고, 본 표는 함께 저장한 재현 스크립트의 결과입니다.
 
 #### 14-2-3. 통신 처리량과 장애 응답 시간
 
-다음은 **보드 기본 파라미터에서 계산한 설계 지표**입니다. 위 가속 시뮬레이션의 시간이나 실물 측정값과 구분합니다.
+다음은 보드 기본 파라미터에서 계산한 설계 지표입니다. 위 가속 시뮬레이션의 시간이나 실물 측정값과 구분합니다.
 
 | 항목 | 값 | 해석 |
 |---|---:|---|
@@ -600,9 +600,9 @@ OOC에서는 입력 58개·출력 54개에 외부 I/O delay가 적용되지 않�
 | 오류 / 복구 임계값 | 3 / 5 | 실패 이벤트 누적 / 정상 pair 연속 복구 |
 | Event FIFO / 중복 이력 | 16 events / 4 keys | 유한 버퍼, CPU 소비 속도와 입력률 관리 필요 |
 
-두 입력이 동일 명령의 복제본이므로 이중 채널이 출력 대역폭을 두 배로 늘리지는 않습니다. 출력은 하나의 UART이며, 수신 완료·pair 판정·CRC 변환·출력 버퍼 대기·직렬화가 전체 지연을 구성합니다. 단일 채널 fallback에는 pair 대기 시간이 추가됩니다. 위 직렬화 시간과 payload 처리량은 **프로토콜 상한**으로, 종단 간 지연이나 보장 처리량은 아닙니다.
+두 입력이 동일 명령의 복제본이므로 이중 채널이 출력 대역폭을 두 배로 늘리지는 않습니다. 출력은 하나의 UART이며, 수신 완료·pair 판정·CRC 변환·출력 버퍼 대기·직렬화가 전체 지연을 구성합니다. 단일 채널 fallback에는 pair 대기 시간이 추가됩니다. 위 직렬화 시간과 payload 처리량은 프로토콜 상한으로, 종단 간 지연이나 보장 처리량은 아닙니다.
 
-오류 임계값은 트랜잭션 수가 아니라 **실패 이벤트 수**입니다. 예를 들어 CRC 오류와 이후 pair-missing이 같은 트랜잭션에서 각각 집계될 수 있으므로, `3 × 프레임 시간`을 고정 failover 지연으로 해석하지 않습니다.
+오류 임계값은 트랜잭션 수가 아니라 실패 이벤트 수입니다. 예를 들어 CRC 오류와 이후 pair-missing이 같은 트랜잭션에서 각각 집계될 수 있으므로, `3 × 프레임 시간`을 고정 failover 지연으로 해석하지 않습니다.
 
 ### 14-3. 정적·구조 검증
 
